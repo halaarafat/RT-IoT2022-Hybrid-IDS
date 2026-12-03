@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project overview</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div>
+  <a class="back" href="index.html">← Back</a>
+  <h1>Project overview</h1>
+  <div class="q">Can supervised and unsupervised learning complement each other while keeping comparable detection performance with a much smaller feature representation?</div>
+</div></header>
+<main>
+  <p>RT-IoT2022 is a public dataset of network flows from a real IoT testbed (MQTT, ThingSpeak and a Wipro smart bulb) with attacks such as ARP poisoning, DoS, Nmap scans and SSH brute force. Earlier work found duplicate rows, conflicting labels and train/test copies in it, and studied supervised models only. We cleaned it first, then tested a hybrid unsupervised → supervised pipeline on the honest data.</p>
+
+  <h2>The pipeline</h2>
+  <figure><img src="figures/pipeline.png" alt="Pipeline: cleaned data, split and scale, LASSO, PCA (two arms), clustering, feature sets, classifiers, evaluation"><figcaption>Two PCA arms (after LASSO and on all features) feed the same clustering and classifiers.</figcaption></figure>
+  <ol>
+    <li><b>Data integrity:</b> conflicting labels and duplicates removed, shortcut columns (ports, service) dropped: 123,117 → 18,251 flows.</li>
+    <li><b>Split and scale:</b> 80/20 split stratified on the 12 traffic types; every step fitted on the training set only.</li>
+    <li><b>Feature selection:</b> LASSO keeps 42 of 81 features.</li>
+    <li><b>Dimensionality reduction:</b> PCA keeps 95% of the variance in 12 components.</li>
+    <li><b>Clustering:</b> K-Means vs GMM on both PCA outputs.</li>
+    <li><b>Classification:</b> SVM and MLP on four feature sets, alongside a standalone Isolation Forest.</li>
+  </ol>
+
+  <h2>Key findings</h2>
+  <div class="stats">
+    <div class="stat"><b>0.983</b><span>macro F1, best model (MLP on LASSO features)</span></div>
+    <div class="stat"><b>0.978</b><span>macro F1 with LASSO + PCA, only 12 inputs</span></div>
+    <div class="stat"><b>42%</b><span>fewer MLP weights (20,865 → 12,033)</span></div>
+    <div class="stat"><b>0.84</b><span>macro F1, Isolation Forest alone</span></div>
+  </div>
+  <ul>
+    <li>LASSO + PCA gave the best balance: within 0.006 macro F1 of the best model, 1.7× faster, model size 499 KB → 290 KB.</li>
+    <li>K-Means formed tighter clusters than GMM (silhouette 0.662 vs 0.532), but cluster labels did not meaningfully improve classification.</li>
+    <li>Unsupervised detection alone was not enough, but a GMM fitted on normal traffic only reached ROC-AUC 0.983 without seeing any attacks.</li>
+  </ul>
+  <p><b>Takeaway:</b> the two approaches are complementary. Unsupervised learning uncovers structure and compresses the data; supervised learning does the detection.</p>
+
+  <footer>Hala Arafat · Halimeh Daas · Shuhd Al-Mahbashi · University of Sharjah</footer>
+</main>
+</body>
+</html>

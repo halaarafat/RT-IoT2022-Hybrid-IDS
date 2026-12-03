@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsupervised stage</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div>
+  <a class="back" href="index.html">← Back</a>
+  <h1>Unsupervised stage</h1>
+  <p class="lead">LASSO selects the useful features, PCA compresses them, and clustering looks for structure in the traffic without using any labels.</p>
+</div></header>
+<main>
+  <h2>LASSO: 42 of 81 features</h2>
+  <p>L1-regularised logistic regression, with C chosen by 5-fold cross-validation on the training set: the smallest C within one point of the best F1 (C = 0.1, CV F1 0.960). Mostly timing and header features were kept.</p>
+  <div class="two">
+    <figure><img src="figures/lasso_C_selection.png" alt="LASSO F1 and features kept against C"><figcaption>F1 and features kept against C.</figcaption></figure>
+    <figure><img src="figures/lasso_top_features.png" alt="Top 20 LASSO coefficients"><figcaption>Top 20 coefficients (orange = towards attack).</figcaption></figure>
+  </div>
+
+  <h2>PCA: 12 components</h2>
+  <p>12 components keep 95.5% of the variance of the 42 LASSO features (PC1 45.6%, PC2 21.7%). PCA on all 81 features also needed 12 components, so LASSO did not shrink PCA further.</p>
+  <div class="two">
+    <figure><img src="figures/pca_lasso_variance.png" alt="Scree plot and cumulative variance of PCA on LASSO features"><figcaption>Explained variance after LASSO.</figcaption></figure>
+    <figure><img src="figures/pca_lasso_2d.png" alt="Training flows on PC1 and PC2, normal vs attack"><figcaption>Normal and attack traffic already separate on PC1 and PC2.</figcaption></figure>
+  </div>
+
+  <h2>Clustering: K-Means vs GMM</h2>
+  <p>Each method ran on both PCA outputs. K-Means k was chosen with the elbow and three internal indices (clear optimum at k = 12 after LASSO); GMM k at the elbow of the BIC curve.</p>
+  <div class="two">
+    <figure><img src="figures/kmeans_lasso_choose_k.png" alt="Choosing k for K-Means on PCA-LASSO"><figcaption>Choosing k for K-Means (PCA-LASSO).</figcaption></figure>
+    <figure><img src="figures/gmm_bic_PCA_lasso.png" alt="GMM BIC against k on PCA-LASSO"><figcaption>GMM model selection by BIC (elbow k = 7).</figcaption></figure>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>PCA input</th><th>Method</th><th class="n">k</th><th class="n">Silhouette ↑</th><th class="n">Davies–Bouldin ↓</th><th class="n">ARI</th><th class="n">NMI</th></tr></thead>
+    <tbody>
+      <tr class="best"><td>After LASSO</td><td>K-Means</td><td class="n">12</td><td class="n">0.662</td><td class="n">0.780</td><td class="n">0.406</td><td class="n">0.507</td></tr>
+      <tr><td>After LASSO</td><td>GMM</td><td class="n">7</td><td class="n">0.532</td><td class="n">1.655</td><td class="n">0.392</td><td class="n">0.518</td></tr>
+      <tr><td>All features</td><td>K-Means</td><td class="n">12</td><td class="n">0.648</td><td class="n">0.803</td><td class="n">0.405</td><td class="n">0.509</td></tr>
+      <tr><td>All features</td><td>GMM</td><td class="n">5</td><td class="n">0.508</td><td class="n">1.499</td><td class="n">0.393</td><td class="n">0.513</td></tr>
+    </tbody>
+  </table></div>
+  <p>K-Means formed tighter clusters on both inputs, with similar agreement with the 12 traffic types, so it was used for feature set (d). Without labels, it isolated MQTT traffic almost entirely (95% pure) and grouped three Nmap scan types together, while ARP poisoning mixed with normal ThingSpeak traffic.</p>
+  <figure><img src="figures/kmeans_PCA_lasso_clusters_2d.png" alt="K-Means clusters on PC1 and PC2"><figcaption>K-Means clusters (k = 12) on PC1 and PC2 of PCA-LASSO.</figcaption></figure>
+
+  <footer>Hala Arafat · Halimeh Daas · Shuhd Al-Mahbashi · University of Sharjah</footer>
+</main>
+</body>
+</html>

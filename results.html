@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detection results</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div>
+  <a class="back" href="index.html">← Back</a>
+  <h1>Detection results</h1>
+  <p class="lead">The MLP on the LASSO features was the most accurate model, but LASSO + PCA reached almost the same score with 12 inputs instead of 81.</p>
+</div></header>
+<main>
+  <h2>SVM vs MLP on four feature sets</h2>
+  <p>(a) all 81 features · (b) 42 LASSO features · (c) LASSO + PCA, 12 components · (d) (c) + one-hot K-Means labels. Both models were scored on the same 3,651 test flows.</p>
+  <figure><img src="figures/svm_vs_mlp_macro_f1.png" alt="Macro F1 of SVM and MLP on four feature sets"><figcaption>Macro F1 of the SVM (RBF) and MLP (ReLU, 128-64-32) on each feature set.</figcaption></figure>
+  <div class="scroll"><table>
+    <thead><tr><th>Set</th><th class="n">Inputs</th><th class="n">SVM accuracy</th><th class="n">MLP accuracy</th><th class="n">SVM macro F1</th><th class="n">MLP macro F1</th><th class="n">SVM AUC</th><th class="n">MLP AUC</th></tr></thead>
+    <tbody>
+      <tr><td>(a) all</td><td class="n">81</td><td class="n">0.9844</td><td class="n">0.9814</td><td class="n">0.9827</td><td class="n">0.9795</td><td class="n">0.9982</td><td class="n">0.9987</td></tr>
+      <tr class="best"><td>(b) LASSO</td><td class="n">42</td><td class="n">0.9833</td><td class="n">0.9849</td><td class="n">0.9815</td><td class="n">0.9834</td><td class="n">0.9983</td><td class="n">0.9991</td></tr>
+      <tr><td>(c) LASSO + PCA</td><td class="n">12</td><td class="n">0.9800</td><td class="n">0.9797</td><td class="n">0.9779</td><td class="n">0.9776</td><td class="n">0.9941</td><td class="n">0.9987</td></tr>
+      <tr><td>(d) + K-Means</td><td class="n">24</td><td class="n">0.9797</td><td class="n">0.9808</td><td class="n">0.9776</td><td class="n">0.9787</td><td class="n">0.9943</td><td class="n">0.9981</td></tr>
+    </tbody>
+  </table></div>
+  <div class="two">
+    <figure><img src="figures/mlp_b_confusion_matrix.png" alt="Confusion matrix of the MLP on LASSO features"><figcaption>Best model, MLP on set (b): 21 of 1,260 attacks missed.</figcaption></figure>
+    <figure><img src="figures/svm_roc_4sets.png" alt="SVM ROC curves on four feature sets"><figcaption>SVM ROC curves on the four sets, with a zoom on the top-left corner.</figcaption></figure>
+  </div>
+  <p>Adding the K-Means labels changed macro F1 by only +0.001 for the MLP and −0.0003 for the SVM: the clusters come from the same PCA components the classifiers already see.</p>
+
+  <h2>Efficiency: the best trade-off</h2>
+  <div class="stats">
+    <div class="stat"><b>81 → 12</b><span>inputs with LASSO + PCA</span></div>
+    <div class="stat"><b>−42%</b><span>MLP weights (20,865 → 12,033)</span></div>
+    <div class="stat"><b>499 → 290 KB</b><span>MLP model size</span></div>
+    <div class="stat"><b>1.7×</b><span>faster (3.04 → 1.84 µs per flow)</span></div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Model</th><th>Set</th><th class="n">Inputs</th><th class="n">Support vectors / weights</th><th class="n">Size (KB)</th><th class="n">µs per flow</th><th class="n">Speed-up</th></tr></thead>
+    <tbody>
+      <tr><td>SVM</td><td>(a) all</td><td class="n">81</td><td class="n">1,030 SV</td><td class="n">675</td><td class="n">163.5</td><td class="n">1.00×</td></tr>
+      <tr><td>SVM</td><td>(c) LASSO + PCA</td><td class="n">12</td><td class="n">1,205 SV</td><td class="n">138</td><td class="n">73.0</td><td class="n">2.24×</td></tr>
+      <tr><td>MLP</td><td>(a) all</td><td class="n">81</td><td class="n">20,865</td><td class="n">499</td><td class="n">3.04</td><td class="n">1.00×</td></tr>
+      <tr class="best"><td>MLP</td><td>(c) LASSO + PCA</td><td class="n">12</td><td class="n">12,033</td><td class="n">290</td><td class="n">1.84</td><td class="n">1.66×</td></tr>
+    </tbody>
+  </table></div>
+  <p>Measured on Google Colab (median of five runs), so timings vary between runs; model sizes do not. The MLP was 40–50× faster than the SVM on every set.</p>
+
+  <h2>Is unsupervised learning alone enough?</h2>
+  <p>Isolation Forest, trained without labels on all 81 features, reached macro F1 0.84 at best (approach B, contamination 0.4), against 0.983 for the hybrid pipeline. Attacks make up 35% of the data, so they are not the rare anomalies Isolation Forest assumes, and ARP poisoning looks much like normal traffic.</p>
+  <div class="two">
+    <figure><img src="figures/iforest_confusion_matrices.png" alt="Isolation Forest confusion matrices"><figcaption>Isolation Forest, approaches A and B.</figcaption></figure>
+    <figure><img src="figures/iforest_roc.png" alt="Isolation Forest ROC curves"><figcaption>ROC-AUC about 0.92 for both approaches.</figcaption></figure>
+  </div>
+  <p>A GMM fitted on normal traffic only did better as an unsupervised detector: ROC-AUC 0.983 without ever seeing an attack.</p>
+
+  <footer>Hala Arafat · Halimeh Daas · Shuhd Al-Mahbashi · University of Sharjah</footer>
+</main>
+</body>
+</html>

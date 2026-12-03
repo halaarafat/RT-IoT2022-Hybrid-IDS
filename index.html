@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid IoT Intrusion Detection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div>
+  <h1>Hybrid IoT Intrusion Detection</h1>
+  <p class="lead">An integrity-aware pipeline that combines unsupervised and supervised learning to detect attacks in real IoT network traffic (RT-IoT2022). The data is audited and cleaned first, then LASSO, PCA and clustering prepare it for SVM and MLP classifiers, compared with a fully unsupervised Isolation Forest.</p>
+  <p class="credits">Hala Arafat · Halimeh Daas · Shuhd Al-Mahbashi · University of Sharjah · AI for Engineers (1502410) · supervised by Prof. Ali Bou Nassif</p>
+
+  <div class="stats">
+    <div class="stat"><b>18,251</b><span>clean flows left of 123,117</span></div>
+    <div class="stat"><b>0.983</b><span>best macro F1 (MLP on LASSO)</span></div>
+    <div class="stat"><b>12 of 81</b><span>inputs for almost the same result</span></div>
+    <div class="stat"><b>1.7×</b><span>faster MLP, 42% fewer weights</span></div>
+  </div>
+</div></header>
+<main>
+  <div class="grid">
+    <a class="card" href="report/AI_for_Engineers_Final_Report.pdf"><span class="t"><span>📄</span>Final report</span><span class="d">The full report: background, method, results and discussion (PDF)</span></a>
+    <a class="card" href="overview.html"><span class="t"><span>🧭</span>Project overview</span><span class="d">Research question, the pipeline and the key findings</span></a>
+    <a class="card" href="cleaning.html"><span class="t"><span>🧹</span>Data integrity</span><span class="d">How 123,117 flows became 18,251, step by step</span></a>
+    <a class="card" href="unsupervised.html"><span class="t"><span>🔎</span>Unsupervised stage</span><span class="d">LASSO, PCA, and K-Means vs GMM clustering</span></a>
+    <a class="card" href="results.html"><span class="t"><span>🎯</span>Detection results</span><span class="d">SVM vs MLP on four feature sets, efficiency and Isolation Forest</span></a>
+    <a class="card" href="code.html"><span class="t"><span>💻</span>Code</span><span class="d">The full notebook, part by part, and how to run it</span></a>
+  </div>
+
+  <p class="note">All scores are on the held-out test set (3,651 flows). Speed was measured on Google Colab, as the median of five runs.</p>
+</main>
+</body>
+</html>

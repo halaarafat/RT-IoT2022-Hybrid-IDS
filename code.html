@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div>
+  <a class="back" href="index.html">← Back</a>
+  <h1>Code</h1>
+  <p class="lead">The whole pipeline is one Python notebook, written for Google Colab. You can open it in Colab and run it without installing anything.</p>
+  <div class="btns">
+    <a class="btn" href="https://github.com/halaarafat/RT-IoT2022-Hybrid-IDS/blob/main/code/RT-IoT2022_Hybrid_IDS.ipynb">View the notebook on GitHub</a>
+    <a class="btn alt" href="https://colab.research.google.com/github/halaarafat/RT-IoT2022-Hybrid-IDS/blob/main/code/RT-IoT2022_Hybrid_IDS.ipynb">Open in Colab</a>
+  </div>
+</div></header>
+<main>
+  <h2>Notebook parts</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Cleaning, split, winsorisation and standardisation</td></tr>
+      <tr><td>2</td><td>Shared evaluation tools, LASSO and PCA on all features</td></tr>
+      <tr><td>3</td><td>PCA on LASSO features</td></tr>
+      <tr><td>4</td><td>GMM clustering, anomaly scores and clustering scores</td></tr>
+      <tr><td>5</td><td>K-Means, 2 × 2 clustering comparison and feature set (d)</td></tr>
+      <tr><td>6</td><td>SVM on the four feature sets</td></tr>
+      <tr><td>7</td><td>MLP trials and final MLP</td></tr>
+      <tr><td>8</td><td>SVM vs MLP comparison and efficiency</td></tr>
+      <tr><td>9</td><td>Isolation Forest</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>How to run</h2>
+  <ol>
+    <li>Open the notebook in Colab and choose <b>Runtime → Run all</b>.</li>
+    <li>The dataset downloads automatically from UCI (<code>ucimlrepo</code>, ID 942), so nothing needs to be uploaded.</li>
+    <li>Figures are saved to <code>figures/</code> and result tables to <code>results/</code>. A full run takes about 20–30 minutes.</li>
+  </ol>
+  <p>To run locally, install the requirements and remove the <code>google.colab</code> import and the <code>files.download(...)</code> calls:</p>
+  <pre>pip install -r requirements.txt
+jupyter notebook code/RT-IoT2022_Hybrid_IDS.ipynb</pre>
+  <p>Libraries: numpy, pandas, matplotlib, scikit-learn, ucimlrepo. Random seed 42 throughout (32 for Isolation Forest).</p>
+
+  <footer>AI assistance was used for code debugging and guidance.</footer>
+</main>
+</body>
+</html>

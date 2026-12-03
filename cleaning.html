@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data integrity</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div>
+  <a class="back" href="index.html">← Back</a>
+  <h1>Data integrity</h1>
+  <p class="lead">85% of the raw file was duplicates or conflicting records. Cleaning it before any modelling is why our scores are honest rather than near-perfect.</p>
+
+  <div class="stats">
+    <div class="stat"><b>123,117</b><span>raw flows, 12 traffic types</span></div>
+    <div class="stat"><b>−2,493</b><span>conflicting labels</span></div>
+    <div class="stat"><b>−102,373</b><span>exact duplicates</span></div>
+    <div class="stat"><b>18,251</b><span>clean flows (14.8%)</span></div>
+  </div>
+</div></header>
+<main>
+  <figure><img src="figures/class_counts_before_after.png" alt="Records per traffic type before and after cleaning, log scale"><figcaption>Floods and scans lost most of their records (DOS_SYN_Hping 94,659 → 57), while normal traffic was almost unaffected (log scale).</figcaption></figure>
+
+  <h2>Cleaning steps</h2>
+  <ol>
+    <li><b>Dropped four columns:</b> the row id (the file is sorted by class), the random source port, and the destination port and service, which name the application and act as shortcuts to the label.</li>
+    <li><b>Removed 2,493 conflicting labels</b> (identical features, different labels), all one-packet or empty flows. Done <i>before</i> deduplication, so every remaining feature pattern has exactly one label.</li>
+    <li><b>Removed 102,373 duplicates</b>, including 94,602 of 94,659 DOS_SYN_Hping records, before splitting, so no test flow has a copy in training.</li>
+    <li><b>Removed one constant column</b> and one-hot encoded the protocol (tcp, udp, icmp).</li>
+    <li><b>Outliers kept:</b> 80.6% of flows have one, and extreme values are the attack signal. Instead, 71 skewed features were log-transformed (flow_duration skew 50.7 → 0.94) and values were capped at the 1st/99th percentile of the training set.</li>
+  </ol>
+
+  <h2>Final dataset</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Group</th><th class="n">Flows</th><th class="n">Share</th></tr></thead>
+    <tbody>
+      <tr><td>Normal</td><td class="n">11,951</td><td class="n">65.5%</td></tr>
+      <tr><td>ARP poisoning</td><td class="n">5,287</td><td class="n">29.0%</td></tr>
+      <tr><td>DoS</td><td class="n">589</td><td class="n">3.2%</td></tr>
+      <tr><td>Scan</td><td class="n">389</td><td class="n">2.1%</td></tr>
+      <tr><td>Brute force</td><td class="n">35</td><td class="n">0.2%</td></tr>
+      <tr class="best"><td>Total</td><td class="n">18,251</td><td class="n">100%</td></tr>
+    </tbody>
+  </table></div>
+  <p>81 input features remain. The task is binary: normal (0) vs attack (1).</p>
+
+  <footer>Data: Sharmila &amp; Nagapadma (2023), RT-IoT2022, UCI Machine Learning Repository, <a href="https://doi.org/10.24432/C5P338">doi.org/10.24432/C5P338</a></footer>
+</main>
+</body>
+</html>
